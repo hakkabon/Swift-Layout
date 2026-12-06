@@ -116,9 +116,9 @@ public enum Verification {
                 issues.append("route \(route.id) has a label position but no label dimensions")
             }
 
-            // Note: the pinned engine emits reversed routes in layout order.
-            // The coordinator normalizes those for rendering; this benchmark
-            // layer intentionally checks only the FFI contract.
+            // Reversed routes are still emitted in the caller's original
+            // from -> to direction, so the arrow tip above is already at the
+            // logical target.
         }
 
         if Set(routeByID.keys) != inputEdgeIDs {

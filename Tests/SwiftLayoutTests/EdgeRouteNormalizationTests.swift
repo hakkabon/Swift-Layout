@@ -13,7 +13,7 @@ import XCTest
 /// - parallel edges with distinct labels (endpoint buckets could not tell
 ///   them apart),
 /// - a reversed edge (its label used to be dropped, and its geometry ran
-///   through both nodes),
+///   through both nodes before the engine normalized reversed routes),
 /// - a self-loop (excluded from cycle breaking but still needs its label).
 private final class CycleNode {
     let name: String
@@ -95,7 +95,7 @@ final class EdgeRouteNormalizationTests: XCTestCase {
     }
 
     @MainActor
-    func testReversedRouteIsNormalizedToOriginalDirection() async throws {
+    func testReversedRouteIsEmittedInOriginalDirection() async throws {
         let coordinator = await makeCoordinator()
         let route = try XCTUnwrap(coordinator.routes.first { $0.id == 12 })
         let source = try XCTUnwrap(coordinator.nodes.first { $0.id == 2 })

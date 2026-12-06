@@ -25,7 +25,7 @@ public struct PositionedNode<Source: AnyObject>: Identifiable {
     }
 }
 
-/// A routed edge, normalized back to the caller's original orientation.
+/// A routed edge in the caller's original orientation.
 public struct PositionedEdgeRoute: Identifiable {
     /// Stable edge identity from `FfiEdge.id`.
     ///
@@ -36,12 +36,11 @@ public struct PositionedEdgeRoute: Identifiable {
     public let from: UInt64
     /// Target node's caller-assigned id, exactly as supplied in `FfiEdge.to`.
     public let to: UInt64
-    /// `true` if this edge had to be reversed for layout and was then
-    /// normalized back.
+    /// `true` if the engine reversed this edge for layout.
     ///
-    /// Informational only: `points` and `arrowhead` are always normalized
-    /// back to the original `from` → `to` direction, so renderers must not
-    /// reverse anything themselves.
+    /// Informational only: `points` and `arrowhead` are always emitted in
+    /// the original `from` → `to` direction, so renderers must not reverse
+    /// anything themselves.
     public let reversed: Bool
     public let isSelfLoop: Bool
     /// The route path in original `from` → `to` order. Bezier routes use
@@ -155,22 +154,6 @@ public final class GraphLayoutCoordinator<Node: AnyObject>: ObservableObject {
             return
         }
 
-        // The pinned engine has a reversed-edge endpoint bug: cycle breaking
-        // swaps an edge's endpoints internally, but route generation still
-        // attaches waypoints as if the edge ran in the original direction.
-        // Breaking cycles here first gives the engine an acyclic graph whose
-        // edges are already in layout order, so its attachment math is
-        // correct. We then flip those routes back for rendering.
-        let cycleBreak = CycleBreakPlan(nodes: ffiNodes, edges: ffiEdges)
-        let engineEdges = cycleBreak.engineEdges
-        let flippedEdgeIDs = cycleBreak.flippedEdgeIDs
-
-        var originalEdges: [UInt64: FfiEdge] = [:]
-        originalEdges.reserveCapacity(ffiEdges.count)
-        for edge in ffiEdges {
-            originalEdges[edge.id] = edge
-        }
-
         isLayingOut = true
         defer {
             if generation == relayoutGeneration {
@@ -180,7 +163,7 @@ public final class GraphLayoutCoordinator<Node: AnyObject>: ObservableObject {
 
         do {
             let result = try await Task.detached(priority: .userInitiated) {
-                try layout(nodes: ffiNodes, edges: engineEdges, config: config)
+                try layout(nodes: ffiNodes, edges: ffiEdges, config: config)
             }.value
 
             // A newer relayout started while this one was running (or the
@@ -193,27 +176,17 @@ public final class GraphLayoutCoordinator<Node: AnyObject>: ObservableObject {
                 return PositionedNode(id: pos.id, source: source, x: CGFloat(pos.x), y: CGFloat(pos.y))
             }
             routes = result.routes.map { route in
-                let wasFlipped = flippedEdgeIDs.contains(route.id)
-                let enginePoints = route.waypoints.map {
-                    CGPoint(x: CGFloat($0.x), y: CGFloat($0.y))
-                }
-                // The engine packs Bezier control points in path order;
-                // reversing the whole array reverses every segment too.
-                let points = wasFlipped ? Array(enginePoints.reversed()) : enginePoints
-                let arrowhead = wasFlipped
-                    ? flippedArrowhead(route.arrowhead, tip: points.last)
-                    : route.arrowhead
-                let original = originalEdges[route.id]
-
-                return PositionedEdgeRoute(
+                PositionedEdgeRoute(
                     id: route.id,
-                    from: original?.from ?? route.from,
-                    to: original?.to ?? route.to,
-                    reversed: wasFlipped,
+                    from: route.from,
+                    to: route.to,
+                    reversed: route.reversed,
                     isSelfLoop: route.isSelfLoop,
-                    points: points,
+                    points: route.waypoints.map {
+                        CGPoint(x: CGFloat($0.x), y: CGFloat($0.y))
+                    },
                     label: labelsByEdgeID[route.id],
-                    arrowhead: arrowhead,
+                    arrowhead: route.arrowhead,
                     labelPosition: route.labelPosition.map {
                         CGPoint(x: CGFloat($0.x), y: CGFloat($0.y))
                     }
@@ -240,108 +213,6 @@ public final class GraphLayoutCoordinator<Node: AnyObject>: ObservableObject {
         }
     }
 
-    /// Flips an engine arrowhead 180° and moves it to the opposite end of
-    /// a route that we reversed for rendering.
-    private func flippedArrowhead(_ arrowhead: FfiArrowhead?, tip newTip: CGPoint?) -> FfiArrowhead? {
-        guard let arrowhead, let newTip else { return arrowhead }
-        let oldTip = CGPoint(x: CGFloat(arrowhead.tip.x), y: CGFloat(arrowhead.tip.y))
-
-        func reflected(_ point: FfiPoint) -> FfiPoint {
-            FfiPoint(
-                x: Float(newTip.x + oldTip.x - CGFloat(point.x)),
-                y: Float(newTip.y + oldTip.y - CGFloat(point.y))
-            )
-        }
-
-        var angle = arrowhead.angle + Float.pi
-        if angle > Float.pi { angle -= 2 * Float.pi }
-
-        return FfiArrowhead(
-            tip: FfiPoint(x: Float(newTip.x), y: Float(newTip.y)),
-            angle: angle,
-            // Point reflection swaps left and right.
-            left: reflected(arrowhead.right),
-            right: reflected(arrowhead.left)
-        )
-    }
-}
-
-/// The subset of the engine's cycle breaker needed to give the pinned
-/// binary an already-acyclic edge list.
-///
-/// This mirrors `break_cycles` in the Rust engine exactly: iterative
-/// three-colour DFS over edges in input order, marking back edges. Because
-/// the engine will see the resulting DAG, it performs no reversals of its
-/// own, and every route is emitted in layout order with correct node-edge
-/// attachments.
-private struct CycleBreakPlan {
-    let engineEdges: [FfiEdge]
-    let flippedEdgeIDs: Set<UInt64>
-
-    init(nodes: [FfiNode], edges: [FfiEdge]) {
-        var nodeIndex: [UInt64: Int] = [:]
-        nodeIndex.reserveCapacity(nodes.count)
-        for (index, node) in nodes.enumerated() {
-            nodeIndex[node.id] = index
-        }
-
-        // The engine filters self-loops out before running its cycle
-        // breaker; keep the adjacency indices aligned with that same list.
-        var nonSelfLoopEdges: [FfiEdge] = []
-        nonSelfLoopEdges.reserveCapacity(edges.count)
-        var adjacency = Array(repeating: [(to: Int, edgeIndex: Int)](), count: nodes.count)
-
-        for edge in edges where edge.from != edge.to {
-            let edgeIndex = nonSelfLoopEdges.count
-            nonSelfLoopEdges.append(edge)
-            guard let from = nodeIndex[edge.from], let to = nodeIndex[edge.to] else { continue }
-            adjacency[from].append((to, edgeIndex))
-        }
-
-        // 0 = white (unvisited), 1 = gray (on stack), 2 = black (finished)
-        var colors = Array(repeating: UInt8(0), count: nodes.count)
-        var flipped: Set<UInt64> = []
-
-        for start in nodes.indices where colors[start] == 0 {
-            colors[start] = 1
-            var stack: [(node: Int, nextEdge: Int)] = [(start, 0)]
-
-            while let top = stack.last {
-                let u = top.node
-                let cursor = top.nextEdge
-
-                if cursor < adjacency[u].count {
-                    stack[stack.count - 1].nextEdge += 1
-                    let (v, edgeIndex) = adjacency[u][cursor]
-
-                    if colors[v] == 0 {
-                        colors[v] = 1
-                        stack.append((v, 0))
-                    } else if colors[v] == 1 {
-                        flipped.insert(nonSelfLoopEdges[edgeIndex].id)
-                    }
-                } else {
-                    colors[u] = 2
-                    stack.removeLast()
-                }
-            }
-        }
-
-        var orientedEdges: [FfiEdge] = []
-        orientedEdges.reserveCapacity(edges.count)
-        for edge in edges {
-            guard flipped.contains(edge.id) else {
-                orientedEdges.append(edge)
-                continue
-            }
-            var reversed = edge
-            swap(&reversed.from, &reversed.to)
-            orientedEdges.append(reversed)
-        }
-
-        self.engineEdges = orientedEdges
-        self.flippedEdgeIDs = flipped
-    }
 }
 
 extension GraphLayoutCoordinator {

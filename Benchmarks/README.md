@@ -147,10 +147,10 @@ timed layout:
 These are contract checks, not aesthetics: the corpus deliberately contains
 ugly and degenerate graphs.
 
-One subtlety: the benchmark calls the raw FFI entry point, not
-`GraphLayoutCoordinator`. The pinned engine's `reversed` routes therefore keep
-their raw layout-order semantics here. The coordinator has separate regression
-tests that verify its normalization back to the caller's edge direction.
+The benchmark calls the raw FFI entry point. The engine emits every route in
+the caller's `from` → `to` direction, including edges it reversed for cycle
+breaking, so `GraphLayoutCoordinator` passes route geometry through unchanged.
+Its separate regression tests cover that contract.
 
 ## Exit codes
 
