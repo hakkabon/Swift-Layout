@@ -533,16 +533,16 @@ public struct FfiArrowhead {
     /// Default memberwise initializers are never public by default, so we
     /// declare one manually.
     public init(
-        /* 
+        /*
          * Tip point where the arrow touches the target node boundary.
          */ tip: FfiPoint,
-        /* 
+        /*
             * Tangent angle in radians (pointing in the direction of the edge flow).
             */ angle: Float,
-        /* 
+        /*
             * Left wing endpoint.
             */ left: FfiPoint,
-        /* 
+        /*
             * Right wing endpoint.
             */ right: FfiPoint
     ) {
@@ -656,30 +656,30 @@ public struct FfiConfig {
     /// Default memberwise initializers are never public by default, so we
     /// declare one manually.
     public init(
-        /* 
+        /*
          * Minimum gap between adjacent siblings' edges (not centers) within a
          * layer.
          */ hGap: Float,
-        /* 
+        /*
             * Minimum gap between adjacent ranks' edges (not centers).
             */ vGap: Float,
-        /* 
+        /*
             * Number of median-relaxation passes; ignored when `algorithm` is
             * `BrandesKopf`. Higher values straighten edges further at the cost
             * of more compute.
             */ relaxPasses: UInt32,
-        /* 
+        /*
             * Barycenter sweep count for crossing reduction. 4 is a reasonable
             * default; raise it for a "final" layout, lower it while the user is
             * interactively editing the graph.
             */ sweeps: UInt32,
-        /* 
+        /*
             * Which coordinate-assignment algorithm to use.
             */ algorithm: FfiAlgorithm,
-        /* 
+        /*
             * How to draw edges between their waypoints.
             */ routing: FfiRoutingStyle,
-        /* 
+        /*
             * Which way the graph flows.
             */ direction: FfiDirection
     ) {
@@ -801,19 +801,19 @@ public struct FfiEdge {
     /// Default memberwise initializers are never public by default, so we
     /// declare one manually.
     public init(
-        /* 
+        /*
          * Stable caller-assigned edge identity, echoed in `FfiEdgeRoute`.
          */ id: UInt64,
-        /* 
+        /*
             * Source node's caller-assigned id.
             */ from: UInt64,
-        /* 
+        /*
             * Target node's caller-assigned id.
             */ to: UInt64,
-        /* 
+        /*
             * Optional label width for obstacle-free label placement.
             */ labelWidth: Float?,
-        /* 
+        /*
             * Optional label height for obstacle-free label placement.
             */ labelHeight: Float?
     ) {
@@ -910,8 +910,9 @@ public struct FfiEdgeRoute {
      */
     public var to: UInt64
     /**
-     * True if this edge was reversed by cycle breaking; draw the
-     * arrowhead at the `from` end rather than the `to` end.
+     * True if this edge was reversed for layout. Informational only:
+     * `waypoints`, `segments`, and `arrowhead` are already in the caller's
+     * original `from` → `to` orientation, with the arrowhead at `to`.
      */
     public var reversed: Bool
     /**
@@ -941,35 +942,36 @@ public struct FfiEdgeRoute {
     /// Default memberwise initializers are never public by default, so we
     /// declare one manually.
     public init(
-        /* 
+        /*
          * Stable caller-assigned identity from `FfiEdge::id`.
          */ id: UInt64,
-        /* 
+        /*
             * Source node's caller-assigned id, as given in `FfiEdge::from`.
             */ from: UInt64,
-        /* 
+        /*
             * Target node's caller-assigned id, as given in `FfiEdge::to`.
             */ to: UInt64,
-        /* 
-            * True if this edge was reversed by cycle breaking; draw the
-            * arrowhead at the `from` end rather than the `to` end.
+        /*
+            * True if this edge was reversed for layout. Informational only:
+            * `waypoints`, `segments`, and `arrowhead` are already in the caller's
+            * original `from` → `to` orientation, with the arrowhead at `to`.
             */ reversed: Bool,
-        /* 
+        /*
             * Whether this route represents a self-loop (`from == to`).
             */ isSelfLoop: Bool,
-        /* 
+        /*
             * Waypoints from source to target — see `EdgeRoute::waypoints` for
             * how these are packed per `routing` style.
             */ waypoints: [FfiPoint],
-        /* 
+        /*
             * The same path as `waypoints`, decomposed into explicit line/curve
             * segments — use this instead of `waypoints` if you'd rather not
             * re-derive segment boundaries from the routing style yourself.
             */ segments: [FfiPathSegment],
-        /* 
+        /*
             * Precomputed arrowhead geometry (tip + wing vertices) at the target end.
             */ arrowhead: FfiArrowhead?,
-        /* 
+        /*
             * Obstacle-free label center position, if the edge had label dimensions.
             */ labelPosition: FfiPoint?
     ) {
@@ -1103,17 +1105,17 @@ public struct FfiLayoutResult {
     /// Default memberwise initializers are never public by default, so we
     /// declare one manually.
     public init(
-        /* 
+        /*
          * Every input node's final position, keyed by the caller's own id.
          */ positions: [FfiPosition],
-        /* 
+        /*
             * Every input edge's final routed path, including self-loops.
             */ routes: [FfiEdgeRoute],
-        /* 
+        /*
             * Original self-loop records, retained as convenient metadata in
             * addition to their routed entries in `routes`.
             */ selfLoops: [FfiEdge],
-        /* 
+        /*
             * The graph's overall bounding box, accounting for each node's real
             * width/height and every route waypoint.
             */ bounds: FfiRect
@@ -1217,20 +1219,20 @@ public struct FfiNode {
     /// Default memberwise initializers are never public by default, so we
     /// declare one manually.
     public init(
-        /* 
+        /*
          * The caller's own id for this node. Echoed back in `FfiPosition`
          * and every `FfiEdgeRoute`/`FfiEdge` that touches it.
          */ id: UInt64,
-        /* 
+        /*
             * Visual width, used by coordinate assignment's separation math.
             */ width: Float,
-        /* 
+        /*
             * Visual height, used by coordinate assignment's separation math.
             */ height: Float,
-        /* 
+        /*
             * Optional requested rank.
             */ rankHint: UInt32?,
-        /* 
+        /*
             * Interpretation of `rank_hint` when it is present.
             */ rankConstraint: FfiRankConstraint
     ) {
@@ -1327,10 +1329,10 @@ public struct FfiPoint {
     /// Default memberwise initializers are never public by default, so we
     /// declare one manually.
     public init(
-        /* 
+        /*
          * X coordinate.
          */ x: Float,
-        /* 
+        /*
             * Y coordinate.
             */ y: Float
     ) {
@@ -1413,16 +1415,16 @@ public struct FfiPosition {
     /// Default memberwise initializers are never public by default, so we
     /// declare one manually.
     public init(
-        /* 
+        /*
          * The caller's own id for this node, as given in `FfiNode::id`.
          */ id: UInt64,
-        /* 
+        /*
             * Assigned x coordinate.
             */ x: Float,
-        /* 
+        /*
             * Assigned y coordinate.
             */ y: Float,
-        /* 
+        /*
             * Assigned, uncompressed rank number.
             */ rank: UInt32
     ) {
@@ -1528,22 +1530,22 @@ public struct FfiRect {
     /// Default memberwise initializers are never public by default, so we
     /// declare one manually.
     public init(
-        /* 
+        /*
          * Minimum x across every node and route waypoint.
          */ minX: Float,
-        /* 
+        /*
             * Minimum y across every node and route waypoint.
             */ minY: Float,
-        /* 
+        /*
             * Maximum x across every node and route waypoint.
             */ maxX: Float,
-        /* 
+        /*
             * Maximum y across every node and route waypoint.
             */ maxY: Float,
-        /* 
+        /*
             * `max_x - min_x`.
             */ width: Float,
-        /* 
+        /*
             * `max_y - min_y`.
             */ height: Float
     ) {
@@ -1632,7 +1634,7 @@ public func FfiConverterTypeFfiRect_lower(_ value: FfiRect) -> RustBuffer {
 
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
-/* 
+/*
  * Mirrors [`CoordAlgorithm`] across the FFI boundary.
  */
 
@@ -1694,7 +1696,7 @@ extension FfiAlgorithm: Equatable, Hashable {}
 
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
-/* 
+/*
  * Mirrors [`LayoutDirection`] across the FFI boundary.
  */
 
@@ -1815,7 +1817,7 @@ extension FfiLayoutError: Foundation.LocalizedError {
 
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
-/* 
+/*
  * One segment of a routed edge's path, as an explicit drawing primitive
  * (an alternative to walking `FfiEdgeRoute::waypoints` yourself and
  * guessing which style connects them).
@@ -1826,10 +1828,10 @@ public enum FfiPathSegment {
      * A straight line between two points.
      */
     case line(
-        /* 
+        /*
          * Segment start point.
          */ start: FfiPoint,
-        /* 
+        /*
             * Segment end point.
             */ end: FfiPoint
     )
@@ -1837,16 +1839,16 @@ public enum FfiPathSegment {
      * A cubic bezier curve between two points with two control points.
      */
     case cubicCurve(
-        /* 
+        /*
          * Curve start point.
          */ start: FfiPoint,
-        /* 
+        /*
             * First control point.
             */ control1: FfiPoint,
-        /* 
+        /*
             * Second control point.
             */ control2: FfiPoint,
-        /* 
+        /*
             * Curve end point.
             */ end: FfiPoint
     )
@@ -1905,7 +1907,7 @@ extension FfiPathSegment: Equatable, Hashable {}
 
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
-/* 
+/*
  * Whether a rank hint is flexible guidance or an exact requirement.
  */
 
@@ -1967,7 +1969,7 @@ extension FfiRankConstraint: Equatable, Hashable {}
 
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
-/* 
+/*
  * Mirrors [`RoutingStyle`] across the FFI boundary.
  */
 
