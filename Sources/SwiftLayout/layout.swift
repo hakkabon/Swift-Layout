@@ -1098,7 +1098,8 @@ public struct FfiLayoutResult {
     public var selfLoops: [FfiEdge]
     /**
      * The graph's overall bounding box, accounting for each node's real
-     * width/height and every route waypoint.
+     * width/height, every route waypoint, and every edge label's reserved
+     * rectangle.
      */
     public var bounds: FfiRect
 
@@ -1117,7 +1118,8 @@ public struct FfiLayoutResult {
             */ selfLoops: [FfiEdge],
         /*
             * The graph's overall bounding box, accounting for each node's real
-            * width/height and every route waypoint.
+            * width/height, every route waypoint, and every edge label's reserved
+            * rectangle.
             */ bounds: FfiRect
     ) {
         self.positions = positions
