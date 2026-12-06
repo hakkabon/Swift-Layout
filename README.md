@@ -112,15 +112,17 @@ A couple of things worth knowing about what comes back:
   the engine assigned it. The coordinate space is centered at the graph's own
   origin (not top-left) — see `GraphPlacement` below for how that gets mapped
   onto an actual canvas.
-- **`routes: [PositionedEdgeRoute]`** carries the polyline/curve points for each
-  edge, plus (when the engine computed them) `arrowhead` — tip and both wing
-  vertices, ready to fill as a triangle — and `labelPosition`. Both render for
-  free if you use `GraphVisualizationView` below; if you're writing a custom
-  renderer, prefer these over re-deriving an arrowhead angle from `points` or
-  eyeballing a label position from a midpoint.
+- **`routes: [PositionedEdgeRoute]`** carries the engine's explicit
+  line/cubic `segments` for each edge, the equivalent raw `points`, and (when
+  the engine computed them) `arrowhead` — tip and both wing vertices, ready to
+  fill as a triangle — and `labelPosition`. Both render for free if you use
+  `GraphVisualizationView` below; if you're writing a custom renderer, draw
+  `segments` rather than re-deriving Bezier boundaries from `points`, and
+  prefer the engine's arrowhead and label position over recomputing them.
 - **`engineBounds`** is the graph's true bounding box, accounting for each
-  node's actual width/height — not just node centers. This is what
-  `GraphPlacement`/`AnchoredGraphView` use to fit the graph onto a canvas.
+  node's actual width/height, every route waypoint, and every reserved edge
+  label rectangle. This is what `GraphPlacement`/`AnchoredGraphView` use to
+  fit the graph onto a canvas.
 - Relayout failures surface as `lastError: GraphLayoutError?`, which
   `GraphVisualizationView` already presents as an alert — you don't need to
   handle it separately unless you want custom error UI.

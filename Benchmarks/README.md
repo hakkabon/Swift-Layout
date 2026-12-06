@@ -141,8 +141,8 @@ timed layout:
   waypoint;
 - label position present exactly when label dimensions were supplied;
 - self-loop metadata matches self-loop inputs;
-- finite, non-inverted bounds that contain every node rectangle and route
-  waypoint.
+- finite, non-inverted bounds that contain every node rectangle, route
+  waypoint, and reserved edge-label rectangle.
 
 These are contract checks, not aesthetics: the corpus deliberately contains
 ugly and degenerate graphs.

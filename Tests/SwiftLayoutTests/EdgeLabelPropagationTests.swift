@@ -45,4 +45,33 @@ final class EdgeLabelPropagationTests: XCTestCase {
         XCTAssertEqual(coordinator.routes.first?.label, "weight 7")
         XCTAssertNotNil(coordinator.routes.first?.labelPosition)
     }
+
+    @MainActor
+    func testEngineBoundsIncludeLabelRectangles() async throws {
+        let coordinator = GraphLayoutCoordinator<LabelledNode>()
+        await coordinator.relayout(
+            LabelledEdgeFlattener(),
+            config: FfiConfig(
+                hGap: 24,
+                vGap: 48,
+                relaxPasses: 4,
+                sweeps: 4,
+                algorithm: .brandesKopf,
+                routing: .straight,
+                direction: .topToBottom
+            )
+        )
+
+        let route = try XCTUnwrap(coordinator.routes.first)
+        let labelPosition = try XCTUnwrap(route.labelPosition)
+        let bounds = try XCTUnwrap(coordinator.engineBounds)
+
+        // LabelledEdgeFlattener reserves 36 x 14 for its labels.
+        let halfWidth: CGFloat = 18
+        let halfHeight: CGFloat = 7
+        XCTAssertLessThanOrEqual(bounds.minX, labelPosition.x - halfWidth + 0.001)
+        XCTAssertGreaterThanOrEqual(bounds.maxX, labelPosition.x + halfWidth - 0.001)
+        XCTAssertLessThanOrEqual(bounds.minY, labelPosition.y - halfHeight + 0.001)
+        XCTAssertGreaterThanOrEqual(bounds.maxY, labelPosition.y + halfHeight - 0.001)
+    }
 }

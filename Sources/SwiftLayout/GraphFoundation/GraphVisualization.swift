@@ -32,28 +32,10 @@ public struct GraphVisualizationView<Node: AnyObject>: View {
                 context.translateBy(x: offset.width, y: offset.height)
 
                 for route in coordinator.routes {
-                    guard let first = route.points.first else { continue }
-                    var path = Path()
-                    path.move(to: first)
-
-                    if route.points.count == 2 {
-                        path.addLine(to: route.points[1])
-                    } else if coordinator.routingStyle == .bezier && route.points.count >= 4 && (route.points.count - 1) % 3 == 0 {
-                        var i = 1
-                        while i + 2 < route.points.count {
-                            path.addCurve(
-                                to: route.points[i + 2],
-                                control1: route.points[i],
-                                control2: route.points[i + 1]
-                            )
-                            i += 3
-                        }
-                    } else {
-                        // Fallback polyline for orthogonal or multi-point edges
-                        for point in route.points.dropFirst() {
-                            path.addLine(to: point)
-                        }
-                    }
+                    guard let path = RoutePathBuilder.path(
+                        for: route,
+                        routingStyle: coordinator.routingStyle
+                    ) else { continue }
 
                     context.stroke(path, with: .color(.primary.opacity(0.8)), lineWidth: 1.5)
 
@@ -115,6 +97,83 @@ public struct GraphVisualizationView<Node: AnyObject>: View {
         self.offset = offset
         self.nodeContent = nodeContent
         self.edgeLabelContent = edgeLabelContent
+    }
+}
+
+/// Builds a drawable `Path` from the engine's explicit line/curve segments.
+///
+/// The engine already identifies each Bezier segment's start, control
+/// points, and end, so the renderer must not re-derive those boundaries
+/// from `points` and the routing style. The point-based fallback exists
+/// only for routes constructed manually without engine output.
+enum RoutePathBuilder {
+    static func path(for route: PositionedEdgeRoute, routingStyle: FfiRoutingStyle) -> Path? {
+        if !route.segments.isEmpty {
+            return path(from: route.segments)
+        }
+        return path(from: route.points, routingStyle: routingStyle)
+    }
+
+    private static func path(from segments: [FfiPathSegment]) -> Path? {
+        var path = Path()
+        var started = false
+
+        for segment in segments {
+            switch segment {
+            case let .line(start, end):
+                let startPoint = CGPoint(start)
+                if !started {
+                    path.move(to: startPoint)
+                    started = true
+                }
+                path.addLine(to: CGPoint(end))
+
+            case let .cubicCurve(start, control1, control2, end):
+                let startPoint = CGPoint(start)
+                if !started {
+                    path.move(to: startPoint)
+                    started = true
+                }
+                path.addCurve(
+                    to: CGPoint(end),
+                    control1: CGPoint(control1),
+                    control2: CGPoint(control2)
+                )
+            }
+        }
+
+        return started ? path : nil
+    }
+
+    private static func path(from points: [CGPoint], routingStyle: FfiRoutingStyle) -> Path? {
+        guard let first = points.first else { return nil }
+        var path = Path()
+        path.move(to: first)
+
+        if points.count == 2 {
+            path.addLine(to: points[1])
+        } else if routingStyle == .bezier && points.count >= 4 && (points.count - 1) % 3 == 0 {
+            var index = 1
+            while index + 2 < points.count {
+                path.addCurve(
+                    to: points[index + 2],
+                    control1: points[index],
+                    control2: points[index + 1]
+                )
+                index += 3
+            }
+        } else {
+            for point in points.dropFirst() {
+                path.addLine(to: point)
+            }
+        }
+        return path
+    }
+}
+
+private extension CGPoint {
+    init(_ point: FfiPoint) {
+        self.init(x: CGFloat(point.x), y: CGFloat(point.y))
     }
 }
 

@@ -45,7 +45,16 @@ public struct PositionedEdgeRoute: Identifiable {
     public let isSelfLoop: Bool
     /// The route path in original `from` → `to` order. Bezier routes use
     /// the engine's packed `(P0, C1, C2, P1, ...)` control-point format.
+    ///
+    /// Prefer `segments` for drawing: they already identify each line and
+    /// cubic segment, so renderers don't have to re-derive segment
+    /// boundaries from the routing style. `points` remains useful for
+    /// hit-testing and coarse bounds.
     public let points: [CGPoint]
+    /// The same path as `points`, decomposed by the engine into explicit
+    /// line and cubic-curve segments. Empty only for routes constructed
+    /// manually without engine output.
+    public let segments: [FfiPathSegment]
     /// Domain-provided label text associated with this route.
     public let label: String?
     /// Precomputed arrowhead geometry at the **`to`** end, straight from
@@ -65,6 +74,7 @@ public struct PositionedEdgeRoute: Identifiable {
         reversed: Bool,
         isSelfLoop: Bool,
         points: [CGPoint],
+        segments: [FfiPathSegment] = [],
         label: String?,
         arrowhead: FfiArrowhead?,
         labelPosition: CGPoint?
@@ -75,6 +85,7 @@ public struct PositionedEdgeRoute: Identifiable {
         self.reversed = reversed
         self.isSelfLoop = isSelfLoop
         self.points = points
+        self.segments = segments
         self.label = label
         self.arrowhead = arrowhead
         self.labelPosition = labelPosition
@@ -185,6 +196,7 @@ public final class GraphLayoutCoordinator<Node: AnyObject>: ObservableObject {
                     points: route.waypoints.map {
                         CGPoint(x: CGFloat($0.x), y: CGFloat($0.y))
                     },
+                    segments: route.segments,
                     label: labelsByEdgeID[route.id],
                     arrowhead: route.arrowhead,
                     labelPosition: route.labelPosition.map {

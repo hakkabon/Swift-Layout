@@ -188,6 +188,20 @@ public enum Verification {
                         break
                     }
                 }
+
+                if let labelPosition = route.labelPosition,
+                   let edge = edgeByID[route.id],
+                   let labelWidth = edge.labelWidth,
+                   let labelHeight = edge.labelHeight {
+                    let labelMinX = labelPosition.x - labelWidth / 2
+                    let labelMaxX = labelPosition.x + labelWidth / 2
+                    let labelMinY = labelPosition.y - labelHeight / 2
+                    let labelMaxY = labelPosition.y + labelHeight / 2
+                    if labelMinX < bounds.minX - epsilon || labelMaxX > bounds.maxX + epsilon ||
+                        labelMinY < bounds.minY - epsilon || labelMaxY > bounds.maxY + epsilon {
+                        issues.append("route \(route.id) label rectangle lies outside engine bounds")
+                    }
+                }
             }
         }
 
