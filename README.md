@@ -18,7 +18,7 @@ Add this package as a Swift Package Manager dependency:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/hakkabon/Swift-Layout.git", from: "0.1.0")
+    .package(url: "https://github.com/hakkabon/Swift-Layout.git", from: "0.0.3")
 ]
 ```
 
@@ -170,6 +170,21 @@ actual FFI call inside `Task.detached`, so a large graph's layout computation
 doesn't block the main thread — but the coordinator's published properties are
 only ever mutated back on the main actor, so it's safe to observe from a
 SwiftUI view without any extra synchronization on your part.
+
+## Benchmarking
+
+The engine benchmark lives in the standalone `Benchmarks/` package so it never
+slows down or adds dependencies to `swift test`. It measures the raw `layout()`
+call over Graphviz's own DOT test corpus (including the 150k-node
+`2475_1.dot`), plus deterministic synthetic graphs:
+
+```sh
+Scripts/fetch-dot-corpus.sh
+swift run --package-path Benchmarks -c release layout-benchmark
+```
+
+See [`Benchmarks/README.md`](Benchmarks/README.md) for corpus pinning, filters,
+metrics, JSON reports, and verification details.
 
 ## Versioning
 

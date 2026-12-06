@@ -55,7 +55,7 @@ public struct GraphVisualizationView<Node: AnyObject>: View {
                         }
                     }
 
-                    context.stroke(path, with: .color(.primary.opacity(0.8)), lineWidth: route.reversed ? 2.0 : 1.5)
+                    context.stroke(path, with: .color(.primary.opacity(0.8)), lineWidth: 1.5)
 
                     // Arrowhead, if the engine computed one for this route
                     // (it doesn't for a self-loop's own tip today). Purely

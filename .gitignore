@@ -13,6 +13,8 @@ xcuserdata
 Utilities/Docker/*.tar.gz
 .swiftpm
 Package.resolved
+# Graphviz DOT corpus fetched by Scripts/fetch-dot-corpus.sh
+.dot-corpus/
 /build
 *.pyc
 .xcodesamplecode.plist
