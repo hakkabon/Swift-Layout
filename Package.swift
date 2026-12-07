@@ -33,8 +33,8 @@ let package = Package(
         // The Auto-Injected Binary Target
         .binaryTarget(
             name: "LayoutFFI",
-            url: "https://github.com/hakkabon/Layout/releases/download/v0.0.5/Layout.xcframework.zip",
-            checksum: "1e6009b01c6bc4102c395922bad98f5504ba9901766f9d1929bcaf95272634c7"
+            url: "https://github.com/hakkabon/Layout/releases/download/v0.0.6/Layout.xcframework.zip",
+            checksum: "6738e9b40aa72bca3faaf60c4ef85d8d0529d53ca8af970d8166f6d119a73103"
         )
     ]
 )
