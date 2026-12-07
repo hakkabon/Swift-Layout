@@ -45,9 +45,11 @@ tag is **14.1.5**, which contains the two unusually large real-world cases:
 | --- | ---: | ---: | --- |
 | `tests/2475_1.dot` | 150,851 | 152,490 | sparse node/edge cloud |
 | `tests/2475_2.dot` | 10,762 | 10,607 | medium real-world graph |
+| `tests/2371.dot` | 30,000 | 16,925 | all edges labeled; label-placement stress |
+| `tests/1864.dot` | 16,878 | 31,185 | expands to ~7.9M dummy nodes |
 
-Other large files in the same tree (`2593.dot`, `2371.dot`, `1864.dot`, …) are
-also picked up automatically. To use another Graphviz release:
+Other large files in the same tree (`2593.dot`, …) are also picked up
+automatically. To use another Graphviz release:
 
 ```sh
 GRAPHVIZ_TAG=16.1.2 Scripts/fetch-dot-corpus.sh
@@ -61,14 +63,15 @@ corpus is the curated `tests/graphs` collection plus `2475_1.dot` and
 / `.gv` / Graphviz `-Tjson0` file. Directories are searched recursively.
 
 The rest of Graphviz's `tests/` directory is a regression and fuzz tree. It is
-useful for coverage and verification, but a few labeled stress cases
-(`2371.dot`, `1864.dot`, …) can take minutes each, so it is opt-in:
+useful for coverage and verification, but the 1864 DOT-dump case still takes
+about a minute and a half: cycle breaking creates a very deep layering, and the
+resulting ~7.9M dummy nodes make the returned route set expensive to decode
+across UniFFI. The whole tree is therefore opt-in:
 
 ```sh
 ... layout-benchmark --corpus .dot-corpus/graphviz/tests --iterations 1
-# Skip the known multi-minute labeled cases:
-... layout-benchmark --corpus .dot-corpus/graphviz/tests \
-    --exclude /2371.dot --exclude /1864.dot
+# Skip the remaining heavy DOT-dump case:
+... layout-benchmark --corpus .dot-corpus/graphviz/tests --exclude /1864.dot
 ```
 
 The DOT reader is intentionally small and self-contained. It supports
