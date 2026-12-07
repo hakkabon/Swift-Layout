@@ -45,6 +45,8 @@ jobs:
       - name: Show Swift version
         run: swift --version
 
+      # Keep the build separate so compiler resource failures are distinguishable
+      # from benchmark regressions, and so the timed run can use --skip-build.
       - name: Build benchmark
         run: swift build --package-path Benchmarks -c release
 
