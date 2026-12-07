@@ -1,0 +1,362 @@
+{
+  "engineBounds" : {
+    "height" : 234.95,
+    "width" : 110.8,
+    "x" : -53.4,
+    "y" : -140.95
+  },
+  "nodes" : [
+    {
+      "id" : 1,
+      "x" : 0,
+      "y" : -80
+    },
+    {
+      "id" : 2,
+      "x" : 0,
+      "y" : 4
+    },
+    {
+      "id" : 3,
+      "x" : 0,
+      "y" : 84
+    }
+  ],
+  "routes" : [
+    {
+      "arrowhead" : {
+        "angle" : 2.175,
+        "left" : {
+          "x" : 1.033,
+          "y" : -16.94
+        },
+        "right" : {
+          "x" : 7.99,
+          "y" : -12.143
+        },
+        "tip" : {
+          "x" : 0,
+          "y" : -8
+        }
+      },
+      "from" : 1,
+      "id" : 10,
+      "isSelfLoop" : false,
+      "label" : "alpha",
+      "labelPosition" : {
+        "x" : 37.8,
+        "y" : -37
+      },
+      "points" : [
+        {
+          "x" : 0,
+          "y" : -66
+        },
+        {
+          "x" : 20,
+          "y" : -37
+        },
+        {
+          "x" : 20,
+          "y" : -37
+        },
+        {
+          "x" : 0,
+          "y" : -8
+        }
+      ],
+      "reversed" : false,
+      "segments" : [
+        {
+          "control1" : {
+            "x" : 20,
+            "y" : -37
+          },
+          "control2" : {
+            "x" : 20,
+            "y" : -37
+          },
+          "end" : {
+            "x" : 0,
+            "y" : -8
+          },
+          "kind" : "cubicCurve",
+          "start" : {
+            "x" : 0,
+            "y" : -66
+          }
+        }
+      ],
+      "to" : 2
+    },
+    {
+      "arrowhead" : {
+        "angle" : 1.571,
+        "left" : {
+          "x" : -4.225,
+          "y" : -15.947
+        },
+        "right" : {
+          "x" : 4.225,
+          "y" : -15.947
+        },
+        "tip" : {
+          "x" : 0,
+          "y" : -8
+        }
+      },
+      "from" : 1,
+      "id" : 11,
+      "isSelfLoop" : false,
+      "label" : "beta",
+      "labelPosition" : {
+        "x" : -19.6,
+        "y" : -37
+      },
+      "points" : [
+        {
+          "x" : 0,
+          "y" : -66
+        },
+        {
+          "x" : 0,
+          "y" : -37
+        },
+        {
+          "x" : 0,
+          "y" : -37
+        },
+        {
+          "x" : 0,
+          "y" : -8
+        }
+      ],
+      "reversed" : false,
+      "segments" : [
+        {
+          "control1" : {
+            "x" : 0,
+            "y" : -37
+          },
+          "control2" : {
+            "x" : 0,
+            "y" : -37
+          },
+          "end" : {
+            "x" : 0,
+            "y" : -8
+          },
+          "kind" : "cubicCurve",
+          "start" : {
+            "x" : 0,
+            "y" : -66
+          }
+        }
+      ],
+      "to" : 2
+    },
+    {
+      "arrowhead" : {
+        "angle" : -2.175,
+        "left" : {
+          "x" : 7.99,
+          "y" : -61.857
+        },
+        "right" : {
+          "x" : 1.033,
+          "y" : -57.06
+        },
+        "tip" : {
+          "x" : 0,
+          "y" : -66
+        }
+      },
+      "from" : 2,
+      "id" : 12,
+      "isSelfLoop" : false,
+      "label" : "back",
+      "labelPosition" : {
+        "x" : 39.4,
+        "y" : -37
+      },
+      "points" : [
+        {
+          "x" : 0,
+          "y" : -8
+        },
+        {
+          "x" : 20,
+          "y" : -37
+        },
+        {
+          "x" : 20,
+          "y" : -37
+        },
+        {
+          "x" : 0,
+          "y" : -66
+        }
+      ],
+      "reversed" : true,
+      "segments" : [
+        {
+          "control1" : {
+            "x" : 20,
+            "y" : -37
+          },
+          "control2" : {
+            "x" : 20,
+            "y" : -37
+          },
+          "end" : {
+            "x" : 0,
+            "y" : -66
+          },
+          "kind" : "cubicCurve",
+          "start" : {
+            "x" : 0,
+            "y" : -8
+          }
+        }
+      ],
+      "to" : 1
+    },
+    {
+      "arrowhead" : {
+        "angle" : 0.552,
+        "left" : {
+          "x" : -21.782,
+          "y" : -94.569
+        },
+        "right" : {
+          "x" : -17.351,
+          "y" : -101.764
+        },
+        "tip" : {
+          "x" : -12.8,
+          "y" : -94
+        }
+      },
+      "from" : 1,
+      "id" : 13,
+      "isSelfLoop" : true,
+      "label" : "loop",
+      "labelPosition" : {
+        "x" : 0,
+        "y" : -133.95
+      },
+      "points" : [
+        {
+          "x" : 12.8,
+          "y" : -94
+        },
+        {
+          "x" : 53.4,
+          "y" : -119
+        },
+        {
+          "x" : -53.4,
+          "y" : -119
+        },
+        {
+          "x" : -12.8,
+          "y" : -94
+        }
+      ],
+      "reversed" : false,
+      "segments" : [
+        {
+          "control1" : {
+            "x" : 53.4,
+            "y" : -119
+          },
+          "control2" : {
+            "x" : -53.4,
+            "y" : -119
+          },
+          "end" : {
+            "x" : -12.8,
+            "y" : -94
+          },
+          "kind" : "cubicCurve",
+          "start" : {
+            "x" : 12.8,
+            "y" : -94
+          }
+        }
+      ],
+      "to" : 1
+    },
+    {
+      "arrowhead" : {
+        "angle" : 1.571,
+        "left" : {
+          "x" : -4.225,
+          "y" : 66.053
+        },
+        "right" : {
+          "x" : 4.225,
+          "y" : 66.053
+        },
+        "tip" : {
+          "x" : 0,
+          "y" : 74
+        }
+      },
+      "from" : 2,
+      "id" : 14,
+      "isSelfLoop" : false,
+      "points" : [
+        {
+          "x" : 0,
+          "y" : 16
+        },
+        {
+          "x" : 0,
+          "y" : 45
+        },
+        {
+          "x" : 0,
+          "y" : 45
+        },
+        {
+          "x" : 0,
+          "y" : 74
+        }
+      ],
+      "reversed" : false,
+      "segments" : [
+        {
+          "control1" : {
+            "x" : 0,
+            "y" : 45
+          },
+          "control2" : {
+            "x" : 0,
+            "y" : 45
+          },
+          "end" : {
+            "x" : 0,
+            "y" : 74
+          },
+          "kind" : "cubicCurve",
+          "start" : {
+            "x" : 0,
+            "y" : 16
+          }
+        }
+      ],
+      "to" : 3
+    }
+  ],
+  "routingStyle" : "bezier",
+  "selfLoops" : [
+    {
+      "from" : 1,
+      "id" : 13,
+      "labelHeight" : 14,
+      "labelWidth" : 28,
+      "to" : 1
+    }
+  ]
+}

@@ -20,12 +20,10 @@ let package = Package(
             name: "SwiftLayout",
             dependencies: ["LayoutFFI"]
         ),
-        // Pure-Swift tests that don't need the layout engine itself —
-        // NodeIDAllocator's id-stability contract today; a natural home
-        // for GraphPlacement's offset math too, since that's also a pure
-        // function with no FFI dependency. Anything exercising the actual
-        // FFI call belongs in Sample-App instead, against real flatteners
-        // and real graphs.
+        // Unit tests plus coordinator/rendering snapshots. The suite covers
+        // id stability, route normalization, labels, segments, placement,
+        // and a real layout call through the FFI boundary. Snapshots live in
+        // Tests/Snapshots; refresh them deliberately with UPDATE_SNAPSHOTS=1.
         .testTarget(
             name: "SwiftLayoutTests",
             dependencies: ["SwiftLayout"]

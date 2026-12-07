@@ -175,6 +175,29 @@ doesn't block the main thread — but the coordinator's published properties are
 only ever mutated back on the main actor, so it's safe to observe from a
 SwiftUI view without any extra synchronization on your part.
 
+## Testing
+
+```sh
+swift test
+```
+
+The suite covers the pure-Swift pieces (node-id stability, flattening
+identity, placement), the coordinator's post-FFI transformations (route
+identity, reversed-edge orientation, labels, self-loops, bounds), and
+rendering. Rendering is pinned at two levels: a reviewable JSON snapshot of
+the drawable paths, arrowheads, labels, and placement offsets, plus a PNG
+rendered through SwiftUI's `ImageRenderer`. Snapshots live in
+`Tests/Snapshots/` and are compared with a small antialiasing tolerance.
+
+After reviewing an intentional geometry or rendering change, refresh the
+snapshots deliberately:
+
+```sh
+UPDATE_SNAPSHOTS=1 swift test
+```
+
+CI runs the same suite, so a stale snapshot fails the build.
+
 ## Benchmarking
 
 The engine benchmark lives in the standalone `Benchmarks/` package so it never
