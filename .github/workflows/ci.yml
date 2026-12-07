@@ -45,23 +45,31 @@ jobs:
       - name: Show Swift version
         run: swift --version
 
+      - name: Build benchmark
+        run: swift build --package-path Benchmarks -c release
+
       - name: Run quick synthetic baseline
         run: |
+          set -o pipefail
           # Shared CI runners vary in speed; 200% (3x) is a cliff guard, not a
           # microbenchmark. The checked-in baseline catches order-of-magnitude
           # regressions such as the old all-node label-placement scan.
-          swift run --package-path Benchmarks -c release layout-benchmark \
+          swift run --package-path Benchmarks -c release --skip-build \
+            layout-benchmark \
             --synthetic-profile quick \
             --iterations 5 \
             --warmup 1 \
             --baseline Benchmarks/Baselines/synthetic-quick.json \
             --threshold 200 \
-            --json benchmark-report.json
+            --verbose \
+            --json benchmark-report.json 2>&1 | tee benchmark.log
 
-      - name: Upload benchmark report
+      - name: Upload benchmark artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-report
-          path: benchmark-report.json
+          path: |
+            benchmark-report.json
+            benchmark.log
           if-no-files-found: ignore
