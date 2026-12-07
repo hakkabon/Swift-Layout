@@ -29,6 +29,9 @@ struct CLIOptions {
     var relaxPasses: UInt32 = 4
     var sweeps: UInt32 = 4
     var jsonPath: String?
+    var baselinePath: String?
+    var writeBaselinePath: String?
+    var thresholdPercent: Double = 25
     var verify = true
     var parseOnly = false
     var failOnInvalid = false
@@ -82,6 +85,14 @@ struct CLIOptions {
             func floatValue(_ name: String) throws -> Float {
                 let raw = try value(name)
                 guard let parsed = Float(raw), parsed.isFinite else {
+                    throw CLIError.message("\(name) expects a finite number, got '\(raw)'")
+                }
+                return parsed
+            }
+
+            func doubleValue(_ name: String) throws -> Double {
+                let raw = try value(name)
+                guard let parsed = Double(raw), parsed.isFinite else {
                     throw CLIError.message("\(name) expects a finite number, got '\(raw)'")
                 }
                 return parsed
@@ -162,6 +173,15 @@ struct CLIOptions {
             case "--json":
                 options.jsonPath = try value(argument)
 
+            case "--baseline":
+                options.baselinePath = try value(argument)
+
+            case "--write-baseline":
+                options.writeBaselinePath = try value(argument)
+
+            case "--threshold":
+                options.thresholdPercent = try doubleValue(argument)
+
             case "--verify":
                 try rejectInlineValue(argument)
                 options.verify = true
@@ -228,6 +248,21 @@ struct CLIOptions {
         }
         guard options.vGap.isFinite, options.vGap >= 0 else {
             throw CLIError.message("--v-gap must be finite and non-negative")
+        }
+        guard options.thresholdPercent >= 0 else {
+            throw CLIError.message("--threshold must be non-negative")
+        }
+        if options.baselinePath != nil && options.writeBaselinePath != nil {
+            throw CLIError.message(
+                "--baseline and --write-baseline cannot be used together"
+            )
+        }
+        if options.parseOnly
+            && (options.baselinePath != nil || options.writeBaselinePath != nil)
+        {
+            throw CLIError.message(
+                "--baseline and --write-baseline cannot be used with --parse-only"
+            )
         }
 
         return options
@@ -302,6 +337,9 @@ func printUsage() {
           --verify / --no-verify    Check result invariants (default: verify)
           --parse-only              Load and report the corpus without layout
           --json PATH               Write a machine-readable report
+          --baseline PATH           Compare this run with a saved baseline
+          --write-baseline PATH     Save this run as a baseline
+          --threshold PCT           Allowed slowdown vs baseline (default: 25)
           --top N                   Show the N slowest graphs (default: 15)
           --fail-on-invalid         Exit non-zero if any corpus file was skipped
           -v, --verbose             Print every graph and all verification issues
@@ -312,7 +350,7 @@ func printUsage() {
         quick synthetic profile runs.
 
         Exit codes: 0 success, 2 usage/IO error, 3 verification failure,
-        4 skipped corpus files with --fail-on-invalid.
+        4 skipped corpus files with --fail-on-invalid, 5 baseline regression.
         """
     )
 }

@@ -28,8 +28,9 @@ struct BenchmarkRunner {
             if let graphsRoot {
                 // The curated default is the `tests/graphs` collection plus
                 // the two heavy real-world cases. The rest of `tests/` is a
-                // regression/fuzz tree, where a few labeled graphs can take
-                // minutes; pass `--corpus .dot-corpus/graphviz/tests` for it.
+                // regression/fuzz tree, where the 1864 DOT-dump stress case
+                // still takes about a minute and a half; pass
+                // `--corpus .dot-corpus/graphviz/tests` for it.
                 let testsRoot = (graphsRoot as NSString).deletingLastPathComponent
                 let heavy = ["2475_1.dot", "2475_2.dot"]
                     .map { (testsRoot as NSString).appendingPathComponent($0) }
@@ -150,6 +151,37 @@ struct BenchmarkRunner {
         if report.verificationFailureGraphs > 0 {
             return 3
         }
+
+        if let path = effective.writeBaselinePath {
+            guard report.aggregate.failedGraphs == 0 else {
+                stderr(
+                    "error: refusing to write a baseline with " +
+                    "\(report.aggregate.failedGraphs) layout failure(s)\n"
+                )
+                return 3
+            }
+            let baseline = BenchmarkBaseline(report: report)
+            try baseline.write(to: path)
+            print("")
+            print("Wrote benchmark baseline \(path)")
+        }
+
+        if let path = effective.baselinePath {
+            let baseline = try BenchmarkBaseline.load(from: path)
+            let current = BenchmarkBaseline(report: report)
+            let result = BenchmarkGate.compare(
+                baseline: baseline,
+                currentConfiguration: current.configuration,
+                currentAggregate: current.aggregate,
+                currentGraphs: current.graphs,
+                thresholdPercent: effective.thresholdPercent
+            )
+            printBaselineGate(result, baselinePath: path)
+            if !result.passed {
+                return 5
+            }
+        }
+
         if effective.failOnInvalid && corpus.skipped > 0 {
             return 4
         }

@@ -1,5 +1,7 @@
 # SwiftLayout
 
+[![CI](https://github.com/hakkabon/Swift-Layout/actions/workflows/ci.yml/badge.svg)](https://github.com/hakkabon/Swift-Layout/actions/workflows/ci.yml)
+
 A SwiftUI-facing wrapper around [`Layout`](https://github.com/hakkabon/Layout), a
 Sugiyama-style hierarchical graph layout engine written in Rust. This package owns
 the Swift half of the FFI boundary: it turns raw engine output (positions, routed
@@ -183,10 +185,15 @@ call over Graphviz's own DOT test corpus (including the 150k-node
 ```sh
 Scripts/fetch-dot-corpus.sh
 swift run --package-path Benchmarks -c release layout-benchmark
+
+# CI-style gate against the checked-in synthetic baseline.
+swift run --package-path Benchmarks -c release layout-benchmark \
+    --synthetic-profile quick --iterations 5 --warmup 1 \
+    --baseline Benchmarks/Baselines/synthetic-quick.json --threshold 25
 ```
 
 See [`Benchmarks/README.md`](Benchmarks/README.md) for corpus pinning, filters,
-metrics, JSON reports, and verification details.
+metrics, JSON reports, baseline gates, and verification details.
 
 ## Versioning
 
@@ -204,3 +211,7 @@ tagged release of *this* repo rather than `main` for reproducible builds.
 - [`Sample-App`](https://github.com/hakkabon/Sample-App) — a SwiftUI app
   exercising all of the above across four real graph kinds (syntax trees, FSA/DFA,
   SPPF, GSS), including self-loop handling and multiple layout algorithms.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

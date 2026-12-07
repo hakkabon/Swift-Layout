@@ -29,6 +29,11 @@ swift run --package-path Benchmarks -c release layout-benchmark
 # Machine-readable results for tracking regressions.
 swift run --package-path Benchmarks -c release layout-benchmark \
     --iterations 5 --json benchmark-report.json
+
+# Fail if the quick synthetic suite regresses against the checked-in baseline.
+swift run --package-path Benchmarks -c release layout-benchmark \
+    --synthetic-profile quick --iterations 5 --warmup 1 \
+    --baseline Benchmarks/Baselines/synthetic-quick.json --threshold 25
 ```
 
 Without a corpus checkout, the command falls back to a quick synthetic run, so
@@ -132,6 +137,40 @@ Timing is intentionally **not** parallel. Run the benchmark on an otherwise
 idle machine, use the same build configuration and hardware when comparing
 numbers, and prefer medians over single runs.
 
+## Baseline gate
+
+`Benchmarks/Baselines/synthetic-quick.json` is a checked-in snapshot of the
+quick synthetic suite. Pass it with `--baseline` to turn a benchmark run into a
+pass/fail check:
+
+```sh
+swift run --package-path Benchmarks -c release layout-benchmark \
+    --synthetic-profile quick --iterations 5 --warmup 1 \
+    --baseline Benchmarks/Baselines/synthetic-quick.json --threshold 25
+```
+
+The gate requires the engine configuration and graph coverage to match the
+baseline exactly, then compares every graph's median and the aggregate
+effective time. A run fails when a graph is missing, unexpected, has different
+node/edge counts, or exceeds the allowed slowdown. The default tolerance is
+25% plus a 250µs floor for tiny graphs; `--threshold` overrides the percentage.
+Exit code `5` means the baseline gate failed.
+
+Refresh the baseline deliberately after reviewing a performance change:
+
+```sh
+swift run --package-path Benchmarks -c release layout-benchmark \
+    --synthetic-profile quick --iterations 5 --warmup 1 \
+    --write-baseline Benchmarks/Baselines/synthetic-quick.json
+```
+
+A baseline is hardware-specific. Regenerate it on the machine class used for
+comparisons, and keep CI's `--threshold` generous enough to absorb normal
+runner variance while still catching order-of-magnitude regressions. The
+GitHub Actions workflow runs the quick synthetic suite with a deliberately
+loose 200% threshold as a cliff guard; use a tighter threshold for local
+comparisons on a quiet machine.
+
 ## Verification
 
 `--verify` (the default) checks engine-contract invariants after the last
@@ -163,10 +202,12 @@ Its separate regression tests cover that contract.
 | `2` | Usage or I/O error. |
 | `3` | At least one graph failed verification. |
 | `4` | Corpus files were skipped and `--fail-on-invalid` was set. |
+| `5` | The run regressed past the `--baseline` threshold. |
 
 Layout errors are reported in the output and JSON but do not by themselves
 change the exit code, because recording engine failures is part of the
-benchmark's job.
+benchmark's job. With `--baseline`, a graph that failed to produce a timing is
+reported as missing and fails the gate.
 
 ## Package layout
 

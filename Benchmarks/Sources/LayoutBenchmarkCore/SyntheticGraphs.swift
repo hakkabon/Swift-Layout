@@ -31,7 +31,9 @@ public enum SyntheticGraphs {
         graphs.append(randomDAG(count: 5_000, extraEdgesPerNode: 1))
         graphs.append(parallelChain(count: 500, multiplicity: 3))
         graphs.append(selfLoops(count: 1_000))
-        graphs.append(labelHeavy(count: 1_000))
+        // Keep the quick profile above the BVH label-placement threshold so
+        // the CI baseline also covers the 2371.dot regression class.
+        graphs.append(labelHeavy(count: profile == .quick ? 5_000 : 1_000))
 
         if profile == .large {
             graphs.append(chain(count: 20_000))

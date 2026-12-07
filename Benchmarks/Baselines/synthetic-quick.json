@@ -1,0 +1,90 @@
+{
+  "aggregate" : {
+    "measuredGraphs" : 10,
+    "medianNs" : 61581502,
+    "totalEffectiveNs" : 923682050
+  },
+  "configuration" : {
+    "algorithm" : "brandes-kopf",
+    "corpusRoots" : [
+
+    ],
+    "direction" : "top-to-bottom",
+    "routing" : "bezier",
+    "syntheticProfile" : "quick"
+  },
+  "generatedAt" : "2026-12-07T06:08:05Z",
+  "graphs" : [
+    {
+      "edges" : 499,
+      "medianNs" : 11935288,
+      "name" : "synthetic/chain-500-labeled",
+      "nodes" : 500,
+      "p95Ns" : 11989218
+    },
+    {
+      "edges" : 4999,
+      "medianNs" : 87455265,
+      "name" : "synthetic/chain-5000-labeled",
+      "nodes" : 5000,
+      "p95Ns" : 89435918
+    },
+    {
+      "edges" : 360,
+      "medianNs" : 5733333,
+      "name" : "synthetic/layered-10x20",
+      "nodes" : 200,
+      "p95Ns" : 6001583
+    },
+    {
+      "edges" : 9800,
+      "medianNs" : 160552960,
+      "name" : "synthetic/layered-50x100",
+      "nodes" : 5000,
+      "p95Ns" : 160682314
+    },
+    {
+      "edges" : 4900,
+      "medianNs" : 76341145,
+      "name" : "synthetic/grid-50x50",
+      "nodes" : 2500,
+      "p95Ns" : 76730457
+    },
+    {
+      "edges" : 1000,
+      "medianNs" : 28266067,
+      "name" : "synthetic/cycle-1000",
+      "nodes" : 1000,
+      "p95Ns" : 28340616
+    },
+    {
+      "edges" : 7543,
+      "medianNs" : 350361590,
+      "name" : "synthetic/random-dag-5000-fan2",
+      "nodes" : 5000,
+      "p95Ns" : 366937939
+    },
+    {
+      "edges" : 1497,
+      "medianNs" : 46821860,
+      "name" : "synthetic/parallel-chain-500x3",
+      "nodes" : 500,
+      "p95Ns" : 47615148
+    },
+    {
+      "edges" : 1099,
+      "medianNs" : 28731769,
+      "name" : "synthetic/self-loops-1000",
+      "nodes" : 1000,
+      "p95Ns" : 29301853
+    },
+    {
+      "edges" : 4999,
+      "medianNs" : 127482773,
+      "name" : "synthetic/label-heavy-5000",
+      "nodes" : 5000,
+      "p95Ns" : 128745092
+    }
+  ],
+  "schemaVersion" : 1
+}
