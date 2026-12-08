@@ -1,5 +1,6 @@
 import XCTest
 import CoreGraphics
+import SwiftUI
 @testable import SwiftLayout
 
 private final class SegmentNode {}
@@ -109,5 +110,79 @@ final class RouteSegmentsTests: XCTestCase {
         }
 
         XCTAssertEqual(elementTypes, [.moveToPoint, .addLineToPoint])
+    }
+
+    func testPathBuilderMovesToStartOfNonContiguousSegments() throws {
+        let route = PositionedEdgeRoute(
+            id: 2,
+            from: 0,
+            to: 1,
+            reversed: false,
+            isSelfLoop: false,
+            points: [],
+            segments: [
+                .line(start: FfiPoint(x: 0, y: 0), end: FfiPoint(x: 10, y: 10)),
+                .line(start: FfiPoint(x: 30, y: 30), end: FfiPoint(x: 40, y: 40)),
+            ],
+            label: nil,
+            arrowhead: nil,
+            labelPosition: nil
+        )
+
+        let path = try XCTUnwrap(RoutePathBuilder.path(for: route, routingStyle: .straight))
+        var elements: [(CGPathElementType, CGPoint?)] = []
+        path.cgPath.applyWithBlock { element in
+            let type = element.pointee.type
+            let point = type == .closeSubpath ? nil : element.pointee.points[0]
+            elements.append((type, point))
+        }
+
+        XCTAssertEqual(
+            elements.map(\.0),
+            [.moveToPoint, .addLineToPoint, .moveToPoint, .addLineToPoint]
+        )
+        XCTAssertEqual(elements[2].1, CGPoint(x: 30, y: 30))
+    }
+
+    func testPathBuilderDoesNotEmitExtraMoveForContiguousSegments() throws {
+        let route = PositionedEdgeRoute(
+            id: 3,
+            from: 0,
+            to: 1,
+            reversed: false,
+            isSelfLoop: false,
+            points: [],
+            segments: [
+                .line(start: FfiPoint(x: 0, y: 0), end: FfiPoint(x: 10, y: 10)),
+                .line(start: FfiPoint(x: 10, y: 10), end: FfiPoint(x: 20, y: 0)),
+            ],
+            label: nil,
+            arrowhead: nil,
+            labelPosition: nil
+        )
+
+        let path = try XCTUnwrap(RoutePathBuilder.path(for: route, routingStyle: .orthogonal))
+        var elementTypes: [CGPathElementType] = []
+        path.cgPath.applyWithBlock { element in
+            elementTypes.append(element.pointee.type)
+        }
+
+        XCTAssertEqual(elementTypes, [.moveToPoint, .addLineToPoint, .addLineToPoint])
+    }
+
+    @MainActor
+    func testGraphVisualizationViewAnimatableDataTracksOffset() {
+        let coordinator = GraphLayoutCoordinator<SegmentNode>()
+        var view = GraphVisualizationView(
+            coordinator: coordinator,
+            offset: CGSize(width: 12, height: -8),
+            nodeContent: { _ in AnyView(EmptyView()) }
+        )
+
+        XCTAssertEqual(view.animatableData.first, 12)
+        XCTAssertEqual(view.animatableData.second, -8)
+
+        view.animatableData = AnimatablePair(45, 90)
+        XCTAssertEqual(view.offset, CGSize(width: 45, height: 90))
     }
 }

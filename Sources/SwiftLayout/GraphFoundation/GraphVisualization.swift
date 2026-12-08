@@ -18,11 +18,17 @@ import SwiftUI
 /// the placement offset into GraphVisualizationView) so all strokes occur
 /// in positive canvas space.
 
-public struct GraphVisualizationView<Node: AnyObject>: View {
+public struct GraphVisualizationView<Node: AnyObject>: View, Animatable {
     @ObservedObject var coordinator: GraphLayoutCoordinator<Node>
     var offset: CGSize = .zero
+    var showsErrorAlert: Bool = true
     let nodeContent: (Node) -> AnyView
     let edgeLabelContent: (String) -> AnyView
+
+    public nonisolated var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(offset.width, offset.height) }
+        set { offset = CGSize(width: newValue.first, height: newValue.second) }
+    }
 
     public var body: some View {
         ZStack {
@@ -70,18 +76,38 @@ public struct GraphVisualizationView<Node: AnyObject>: View {
             }
 
             if coordinator.isLayingOut {
-                ProgressView().padding(8).background(.thinMaterial).cornerRadius(8)
+                ProgressView()
+                    .padding(8)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
             }
         }
-        .alert(item: $coordinator.lastError) { error in
-            Alert(title: Text("Layout failed"), message: Text(error.errorDescription ?? "Unknown error"))
+        .alert(
+            "Layout failed",
+            isPresented: errorAlertPresented,
+            presenting: coordinator.lastError
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { error in
+            Text(error.errorDescription ?? "Unknown error")
         }
+    }
+
+    private var errorAlertPresented: Binding<Bool> {
+        Binding(
+            get: { showsErrorAlert && coordinator.lastError != nil },
+            set: { isPresented in
+                if !isPresented {
+                    coordinator.lastError = nil
+                }
+            }
+        )
     }
     
     // Explicitly write this to make it accessible outside the module
     public init(
         coordinator: GraphLayoutCoordinator<Node>,
         offset: CGSize = .zero,
+        showsErrorAlert: Bool = true,
         nodeContent: @escaping (Node) -> AnyView,
         edgeLabelContent: @escaping (String) -> AnyView = { label in
             AnyView(
@@ -95,6 +121,7 @@ public struct GraphVisualizationView<Node: AnyObject>: View {
     ) {
         self._coordinator = ObservedObject(wrappedValue: coordinator)
         self.offset = offset
+        self.showsErrorAlert = showsErrorAlert
         self.nodeContent = nodeContent
         self.edgeLabelContent = edgeLabelContent
     }
@@ -118,22 +145,22 @@ enum RoutePathBuilder {
         var path = Path()
         var started = false
 
+        func moveIfNeeded(to start: FfiPoint) {
+            let startPoint = CGPoint(start)
+            if !started || path.currentPoint != startPoint {
+                path.move(to: startPoint)
+                started = true
+            }
+        }
+
         for segment in segments {
             switch segment {
             case let .line(start, end):
-                let startPoint = CGPoint(start)
-                if !started {
-                    path.move(to: startPoint)
-                    started = true
-                }
+                moveIfNeeded(to: start)
                 path.addLine(to: CGPoint(end))
 
             case let .cubicCurve(start, control1, control2, end):
-                let startPoint = CGPoint(start)
-                if !started {
-                    path.move(to: startPoint)
-                    started = true
-                }
+                moveIfNeeded(to: start)
                 path.addCurve(
                     to: CGPoint(end),
                     control1: CGPoint(control1),

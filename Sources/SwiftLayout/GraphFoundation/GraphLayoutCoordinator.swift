@@ -156,10 +156,11 @@ public final class GraphLayoutCoordinator<Node: AnyObject>: ObservableObject {
         let generation = relayoutGeneration
         lastError = nil
 
-        guard !ffiNodes.isEmpty else {
+        guard !(ffiNodes.isEmpty && ffiEdges.isEmpty) else {
             nodes = []
             routes = []
             selfLoops = []
+            routingStyle = config.routing
             engineBounds = nil
             isLayingOut = false
             return

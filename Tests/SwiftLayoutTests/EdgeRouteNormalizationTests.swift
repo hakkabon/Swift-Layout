@@ -57,6 +57,16 @@ private struct EmptyFlattener: GraphFlattening {
     }
 }
 
+private struct EdgeOnlyFlattener: GraphFlattening {
+    func flatten() -> (nodes: [FfiNode], edges: [FfiEdge], lookup: [UInt64: CycleNode]) {
+        (
+            [],
+            [FfiEdge(id: 0, from: 1, to: 2, labelWidth: nil, labelHeight: nil)],
+            [:]
+        )
+    }
+}
+
 private let testConfig = FfiConfig(
     hGap: 24,
     vGap: 48,
@@ -189,5 +199,35 @@ final class EdgeRouteNormalizationTests: XCTestCase {
         XCTAssertTrue(description.hasPrefix("Invalid graph:"))
         XCTAssertTrue(description.contains("horizontal gap"))
         XCTAssertFalse(description.contains("InvalidGraph(message:"))
+    }
+
+    @MainActor
+    func testEmptyNodesWithEdgesSurfacesInvalidGraphError() async {
+        let coordinator = GraphLayoutCoordinator<CycleNode>()
+        await coordinator.relayout(EdgeOnlyFlattener(), config: testConfig)
+
+        guard case .engine(.InvalidGraph)? = coordinator.lastError else {
+            return XCTFail("expected an InvalidGraph engine error, got \(String(describing: coordinator.lastError))")
+        }
+    }
+
+    @MainActor
+    func testEmptyRelayoutUpdatesRoutingStyle() async {
+        let coordinator = GraphLayoutCoordinator<CycleNode>()
+        await coordinator.relayout(
+            EmptyFlattener(),
+            config: FfiConfig(
+                hGap: 24,
+                vGap: 48,
+                relaxPasses: 4,
+                sweeps: 4,
+                algorithm: .brandesKopf,
+                routing: .orthogonal,
+                direction: .topToBottom
+            )
+        )
+
+        XCTAssertNil(coordinator.lastError)
+        XCTAssertEqual(coordinator.routingStyle, .orthogonal)
     }
 }
